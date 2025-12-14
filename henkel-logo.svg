@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" width="200" height="120">
+  <!-- Henkel Red Oval Logo -->
+  <ellipse cx="100" cy="60" rx="85" ry="50" fill="#E20074"/>
+  <text x="100" y="75" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="bold" fill="white" text-anchor="middle" letter-spacing="2">H</text>
+</svg>
+
