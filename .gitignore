@@ -1,5 +1,8 @@
 # IDE and Editor directories
-.cursor/
+# Ignore all of .cursor except shared rules config
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/*
 .vscode/
 .idea/
 *.swp
