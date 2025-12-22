@@ -7,7 +7,7 @@ import MemeFeed from '@/components/MemeFeed';
 import AuthButton from '@/components/AuthButton';
 
 export default function Home() {
-  const { user, signIn, signOut } = useAuth();
+  const { user } = useAuth();
   const router = useRouter();
 
   return (
