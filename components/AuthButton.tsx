@@ -1,9 +1,9 @@
 'use client';
 
-import { useAuth, db } from '@/lib/db';
+import { useAuth } from '@/lib/db';
 
 export default function AuthButton() {
-  const auth = useAuth();
+  const auth = useAuth() as any;
   const { user } = auth;
 
   if (user) {
@@ -13,7 +13,7 @@ export default function AuthButton() {
           {user.email}
         </span>
         <button
-          onClick={() => (auth as any).signOut?.() || db.auth.signOut()}
+          onClick={() => auth.signOut?.()}
           style={{
             padding: '8px 16px',
             backgroundColor: '#ef4444',
@@ -30,7 +30,7 @@ export default function AuthButton() {
 
   return (
     <button
-      onClick={() => (auth as any).signIn?.() || db.auth.signInWithPopup?.()}
+      onClick={() => auth.signIn?.()}
       style={{
         padding: '8px 16px',
         backgroundColor: '#667eea',
