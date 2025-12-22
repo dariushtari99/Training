@@ -32,3 +32,18 @@ ENV/
 *.tmp
 *.temp
 
+# Node.js
+node_modules/
+package-lock.json
+.env
+.env.local
+.env*.local
+
+# Next.js
+.next/
+out/
+build
+dist
+
+# TypeScript
+*.tsbuildinfo
