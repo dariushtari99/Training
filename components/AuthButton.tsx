@@ -3,7 +3,8 @@
 import { useAuth, db } from '@/lib/db';
 
 export default function AuthButton() {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const { user } = auth;
 
   if (user) {
     return (
@@ -12,7 +13,7 @@ export default function AuthButton() {
           {user.email}
         </span>
         <button
-          onClick={() => db.auth.signOut()}
+          onClick={() => (auth as any).signOut?.() || db.auth.signOut()}
           style={{
             padding: '8px 16px',
             backgroundColor: '#ef4444',
@@ -29,7 +30,7 @@ export default function AuthButton() {
 
   return (
     <button
-      onClick={() => db.auth.signIn()}
+      onClick={() => (auth as any).signIn?.() || db.auth.signInWithPopup?.()}
       style={{
         padding: '8px 16px',
         backgroundColor: '#667eea',
