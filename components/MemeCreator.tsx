@@ -275,7 +275,7 @@ export default function MemeCreator() {
       const imageUrl = canvas.toDataURL('image/png');
 
       await db.transact([
-        db.tx.memes.insert({
+        (db.tx.memes as any).insert({
           imageUrl,
           textElements,
           canvasWidth: canvasSize.width,

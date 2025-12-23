@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import MemeCreator from '@/components/MemeCreator';
 
+export const dynamic = 'force-dynamic';
+
 export default function CreatePage() {
   const { user } = useAuth();
   const router = useRouter();

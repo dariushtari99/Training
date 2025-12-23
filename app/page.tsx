@@ -6,6 +6,8 @@ import { useEffect } from 'react';
 import MemeFeed from '@/components/MemeFeed';
 import AuthButton from '@/components/AuthButton';
 
+export const dynamic = 'force-dynamic';
+
 export default function Home() {
   const { user } = useAuth();
   const router = useRouter();

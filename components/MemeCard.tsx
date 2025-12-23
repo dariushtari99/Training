@@ -53,7 +53,7 @@ export default function MemeCard({ meme }: MemeCardProps) {
       } else {
         // Add upvote
         await db.transact([
-          db.tx.upvotes.insert({
+          (db.tx.upvotes as any).insert({
             memeId: meme.id,
             userId: user.id,
             createdAt: Date.now(),
