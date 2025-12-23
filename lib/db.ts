@@ -28,80 +28,19 @@ const entities = {
   }),
 };
 
-// Create schema - try using i.schema instead of i.graph
-let schemaInstance: any = null;
+// Create schema - use i.schema with entities only (links can be added later if needed)
+const schema = i.schema({ entities });
 
-function createSchema() {
-  if (schemaInstance) return schemaInstance;
-  
-  try {
-    // Try the schema API with links
-    schemaInstance = i.schema({
-      entities,
-      links: {
-        memeUser: {
-          type: '1:1',
-          from: 'memes',
-          to: 'users',
-          where: { userId: 'id' },
-        },
-        memeUpvotes: {
-          type: '1:N',
-          from: 'memes',
-          to: 'upvotes',
-          where: { memeId: 'id' },
-        },
-        upvoteUser: {
-          type: '1:1',
-          from: 'upvotes',
-          to: 'users',
-          where: { userId: 'id' },
-        },
-      } as any,
-    });
-  } catch (e) {
-    // Fallback to graph if schema doesn't work
-    try {
-      schemaInstance = i.graph(entities, {
-        memeUser: {
-          type: '1:1',
-          from: 'memes',
-          to: 'users',
-          where: { userId: 'id' },
-        },
-        memeUpvotes: {
-          type: '1:N',
-          from: 'memes',
-          to: 'upvotes',
-          where: { memeId: 'id' },
-        },
-        upvoteUser: {
-          type: '1:1',
-          from: 'upvotes',
-          to: 'users',
-          where: { userId: 'id' },
-        },
-      } as any);
-    } catch (e2) {
-      console.error('Failed to create schema:', e2);
-      // Create minimal schema without links
-      schemaInstance = i.schema({ entities });
-    }
-  }
-  return schemaInstance;
-}
-
-// Initialize Instant DB (client-side only)
+// Initialize Instant DB - only on client side
 let dbInstance: ReturnType<typeof init> | null = null;
 
-function getDb() {
+function initDb() {
   if (typeof window === 'undefined') {
     return null;
   }
   
   if (!dbInstance) {
     try {
-      const schema = createSchema();
       dbInstance = init({ appId: APP_ID, schema });
     } catch (error) {
       console.error('Error initializing InstantDB:', error);
@@ -111,55 +50,27 @@ function getDb() {
   return dbInstance;
 }
 
-// Export db with safe access
-export const db = new Proxy({} as ReturnType<typeof init>, {
-  get(target, prop) {
-    const db = getDb();
-    if (!db) {
-      if (prop === 'transact') {
-        return () => Promise.resolve();
-      }
-      if (prop === 'tx') {
-        return new Proxy({}, {
-          get: () => ({
-            insert: () => ({}),
-            update: () => ({}),
-            delete: () => ({}),
-          }),
-        });
-      }
-      return () => {};
-    }
-    return (db as any)[prop];
-  },
-});
+// Initialize db on module load (client-side only)
+const db = initDb();
 
-// Export auth and query hooks - MUST follow Rules of Hooks
-// Hooks must be called unconditionally
+// Export db with safe access for transactions
+export const dbSafe = db || ({} as any);
+
+// Export auth and query hooks - these are React hooks from InstantDB
 export function useAuth() {
-  // Always call the hook, but handle errors
-  try {
-    const db = getDb();
-    if (db) {
-      return db.useAuth();
-    }
-  } catch (error) {
-    console.error('useAuth error:', error);
+  if (!db) {
+    // Return a mock that matches the hook signature
+    return { user: null, signIn: () => {}, signOut: () => {} };
   }
-  // Fallback - but this should not happen if db is properly initialized
-  return { user: null, signIn: () => {}, signOut: () => {} };
+  return db.useAuth();
 }
 
 export function useQuery(query: any) {
-  // Always call the hook, but handle errors
-  try {
-    const db = getDb();
-    if (db) {
-      return db.useQuery(query);
-    }
-  } catch (error) {
-    console.error('useQuery error:', error);
+  if (!db) {
+    return { data: null, isLoading: false };
   }
-  // Fallback
-  return { data: null, isLoading: false };
+  return db.useQuery(query);
 }
+
+// Export db for transactions (use dbSafe)
+export { dbSafe as db };
