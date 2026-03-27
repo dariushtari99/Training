@@ -15,8 +15,9 @@ let currentTextColor = '#ffffff';
 canvas.width = 800;
 canvas.height = 600;
 
-// Sample gallery images (using data URI SVGs for offline support)
-const galleryImages = [
+// Gallery images - will be loaded from Instant DB
+let galleryImages = [
+    // Default gallery images (using data URI SVGs for offline support)
     { 
         name: 'Drake', 
         url: 'data:image/svg+xml;charset=utf-8,%3Csvg%20width%3D%22300%22%20height%3D%22300%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%22300%22%20height%3D%22300%22%20fill%3D%22%23FF6B6B%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%22140%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%3EDrake%20Template%3C%2Ftext%3E%3C%2Fsvg%3E'
@@ -44,12 +45,47 @@ const galleryImages = [
 ];
 
 // Initialize
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     initializeEventListeners();
+    await loadGalleryFromDB();
     loadImageHistory();
     renderGallery();
     drawCanvas();
+    loadSavedMemes();
 });
+
+// Load gallery images from Instant DB
+async function loadGalleryFromDB() {
+    try {
+        if (typeof MemeAPI !== 'undefined') {
+            const dbGallery = await MemeAPI.getGalleryImages();
+            if (dbGallery && dbGallery.length > 0) {
+                // Merge with default gallery
+                galleryImages = [...galleryImages, ...dbGallery.map(img => ({
+                    name: img.name,
+                    url: img.url
+                }))];
+            }
+        }
+    } catch (error) {
+        console.error('Error loading gallery from DB:', error);
+    }
+}
+
+// Load saved memes from Instant DB
+async function loadSavedMemes() {
+    try {
+        if (typeof MemeAPI !== 'undefined') {
+            const memes = await MemeAPI.getAllMemes();
+            if (memes && memes.length > 0) {
+                // Add a section to load saved memes
+                console.log('Loaded', memes.length, 'saved memes from Instant DB');
+            }
+        }
+    } catch (error) {
+        console.error('Error loading saved memes:', error);
+    }
+}
 
 // Initialize event listeners
 function initializeEventListeners() {
@@ -87,6 +123,9 @@ function initializeEventListeners() {
             drawCanvas();
         }
     });
+    
+    // Save button
+    document.getElementById('save-btn').addEventListener('click', saveMemeToDB);
     
     // Download button
     document.getElementById('download-btn').addEventListener('click', downloadMeme);
@@ -445,6 +484,38 @@ function handleTouchEnd(e) {
     isDragging = false;
 }
 
+// Save meme to Instant DB
+async function saveMemeToDB() {
+    if (!currentImage) {
+        alert('Please select an image first');
+        return;
+    }
+    
+    try {
+        if (typeof MemeAPI !== 'undefined') {
+            // Convert image to data URL if needed
+            const imageUrl = currentImage.src || canvas.toDataURL('image/png');
+            
+            const memeData = {
+                imageUrl: imageUrl,
+                textElements: textElements,
+                canvasWidth: canvas.width,
+                canvasHeight: canvas.height
+            };
+            
+            const savedMeme = await MemeAPI.saveMeme(memeData);
+            alert('Meme saved successfully!');
+            console.log('Meme saved:', savedMeme);
+            return savedMeme;
+        } else {
+            console.warn('MemeAPI not available');
+        }
+    } catch (error) {
+        console.error('Error saving meme:', error);
+        alert('Failed to save meme: ' + error.message);
+    }
+}
+
 // Download functionality
 function downloadMeme() {
     if (!currentImage || textElements.length === 0) {
@@ -499,6 +570,9 @@ function downloadMeme() {
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+        
+        // Auto-save to Instant DB after download
+        saveMemeToDB();
     }, 'image/png');
 }
 

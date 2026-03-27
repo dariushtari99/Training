@@ -1,5 +1,8 @@
 # IDE and Editor directories
-.cursor/
+# Ignore all of .cursor except shared rules config
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/*
 .vscode/
 .idea/
 *.swp
@@ -29,3 +32,18 @@ ENV/
 *.tmp
 *.temp
 
+# Node.js
+node_modules/
+package-lock.json
+.env
+.env.local
+.env*.local
+
+# Next.js
+.next/
+out/
+build
+dist
+
+# TypeScript
+*.tsbuildinfo
